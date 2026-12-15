@@ -1,0 +1,25 @@
+# Android / Gradle
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Keystores & secrets
+*.jks
+*.keystore
+
+# Large model binaries (fetched or staged via script/CI if >100MB)
+# Keep small metadata/vocab assets tracked; track model download instructions in docs/
+app/src/main/assets/models/*.tflite
+app/src/main/assets/models/*.onnx
