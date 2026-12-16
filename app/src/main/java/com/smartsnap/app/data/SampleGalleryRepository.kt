@@ -1,4 +1,3 @@
-
 package com.smartsnap.app.data
 
 class SampleGalleryRepository(
