@@ -77,8 +77,7 @@ fun SampleGalleryScreen(
                 items = photos,
                 key = { it.id }
             ) { photo ->
-              SamplePhotoCard(photo = photo)
-                }
+                SamplePhotoCard(photo = photo)
             }
         }
     }
