@@ -16,13 +16,13 @@ import androidx.compose.ui.unit.dp
 import com.smartsnap.app.data.SamplePhoto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-
+import androidx.compose.ui.graphics.ImageBitmap
 @Composable
 fun SamplePhotoCard(photo: SamplePhoto) {
 
     val context = LocalContext.current
 
-    val image by produceState(
+   val image by produceState<ImageBitmap?>(
         initialValue = null,
         key1 = photo.filename
     ) {
