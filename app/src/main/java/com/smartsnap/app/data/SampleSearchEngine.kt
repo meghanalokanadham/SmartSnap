@@ -1,4 +1,3 @@
-
 package com.smartsnap.app.data
 
 class SampleSearchEngine {
@@ -20,13 +19,17 @@ class SampleSearchEngine {
             .split(Regex("\\s+"))
             .filter { it.isNotBlank() }
 
-        return filtered.mapNotNull { photo ->
+        val rankedPhotos = mutableListOf<Pair<SamplePhoto, Int>>()
+
+        for (photo in filtered) {
             val tags = photo.tags.map { it.lowercase() }
             val category = photo.category.lowercase()
             val description = photo.description.lowercase()
 
-            val score = words.sumOf { word ->
-                when {
+            var score = 0
+
+            for (word in words) {
+                score += when {
                     tags.any { it == word } -> 3
                     category == word -> 3
                     tags.any { it.contains(word) } -> 2
@@ -35,8 +38,13 @@ class SampleSearchEngine {
                 }
             }
 
-            if (score > 0) photo to score else null
-        }.sortedByDescending { it.second }
+            if (score > 0) {
+                rankedPhotos.add(Pair(photo, score))
+            }
+        }
+
+        return rankedPhotos
+            .sortedByDescending { it.second }
             .map { it.first }
     }
 }
