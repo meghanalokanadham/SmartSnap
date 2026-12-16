@@ -24,21 +24,31 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.smartsnap.app.ai.ModelProfile
 import com.smartsnap.app.ui.theme.SmartSnapTheme
+import androidx.lifecycle.ViewModelProvider
+import com.smartsnap.app.data.SampleGalleryViewModel
+import com.smartsnap.app.data.SampleGalleryViewModelFactory
+import com.smartsnap.app.ui.SampleGalleryScreen
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+  
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    enableEdgeToEdge()
 
-        val profiles = ModelProfile.availableProfiles()
+    val galleryViewModel = ViewModelProvider(
+        this,
+        SampleGalleryViewModelFactory(applicationContext)
+    )[SampleGalleryViewModel::class.java]
 
-        setContent {
-            SmartSnapTheme {
-                Phase2ScaffoldScreen(profiles = profiles)
-            }
+    galleryViewModel.loadPhotos()
+
+    setContent {
+        SmartSnapTheme {
+            SampleGalleryScreen(viewModel = galleryViewModel)
         }
     }
 }
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
