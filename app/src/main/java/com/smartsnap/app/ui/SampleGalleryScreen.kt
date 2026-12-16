@@ -24,6 +24,7 @@ import com.smartsnap.app.data.SampleGalleryViewModel
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.Row
 
 @Composable
 fun SampleGalleryScreen(
@@ -35,6 +36,7 @@ fun SampleGalleryScreen(
     val error by viewModel.error.collectAsState()
 
     var query by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = modifier
@@ -49,14 +51,43 @@ fun SampleGalleryScreen(
 
         OutlinedTextField(
             value = query,
-            onValueChange = {
-                query = it
-                viewModel.searchPhotos(it)
-            },
+           onValueChange = {
+    query = it
+    viewModel.searchPhotos(it, selectedCategory)
+},
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Search photos...") },
             singleLine = true
         )
+        Row(
+    modifier = Modifier
+        .fillMaxWidth()
+        .horizontalScroll(rememberScrollState()),
+    horizontalArrangement = Arrangement.spacedBy(8.dp)
+) {
+    val categories = listOf(
+        "All", "People", "Animals", "Vehicles", "Nature", "Food"
+    )
+
+    categories.forEach { category ->
+        FilterChip(
+            selected = if (category == "All") {
+                selectedCategory == null
+            } else {
+                selectedCategory == category
+            },
+            onClick = {
+                selectedCategory = if (category == "All") {
+                    null
+                } else {
+                    category
+                }
+                viewModel.searchPhotos(query, selectedCategory)
+            },
+            label = { Text(category) }
+        )
+    }
+}
 
         if (isLoading) {
             CircularProgressIndicator()
