@@ -63,7 +63,6 @@ kotlin {
         jvmTarget.set(JvmTarget.JVM_17)
     }
 }
-
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -75,6 +74,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.26.0")
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 
