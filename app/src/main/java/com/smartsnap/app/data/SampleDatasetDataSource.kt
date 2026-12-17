@@ -1,7 +1,8 @@
-
 package com.smartsnap.app.data
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -38,4 +39,12 @@ class SampleDatasetDataSource(
                 )
             }
         }
+
+    fun loadBitmap(photo: SamplePhoto): Bitmap? {
+        return runCatching {
+            context.assets.open("sample_dataset/${photo.filename}").use { stream ->
+                BitmapFactory.decodeStream(stream)
+            }
+        }.getOrNull()
+    }
 }
