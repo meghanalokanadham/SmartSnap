@@ -1,4 +1,3 @@
-
 package com.smartsnap.app.data
 
 import androidx.lifecycle.ViewModel
@@ -21,6 +20,12 @@ class SampleGalleryViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
+    private val _isSemanticSearchActive = MutableStateFlow(false)
+    val isSemanticSearchActive: StateFlow<Boolean> = _isSemanticSearchActive.asStateFlow()
+
+    private val _indexingStatus = MutableStateFlow<String?>(null)
+    val indexingStatus: StateFlow<String?> = _indexingStatus.asStateFlow()
+
     fun loadPhotos() {
         viewModelScope.launch {
             _isLoading.value = true
@@ -33,6 +38,8 @@ class SampleGalleryViewModel(
             } finally {
                 _isLoading.value = false
             }
+
+            indexEmbeddingsIfReady()
         }
     }
 
@@ -47,6 +54,27 @@ class SampleGalleryViewModel(
                 _error.value = exception.message ?: "Search failed"
             } finally {
                 _isLoading.value = false
+            }
+        }
+    }
+
+    private fun indexEmbeddingsIfReady() {
+        if (!repository.isSemanticSearchReady) {
+            _isSemanticSearchActive.value = false
+            _indexingStatus.value = null
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                val indexedCount = repository.ensureEmbeddingsIndexed { indexed, total ->
+                    _indexingStatus.value = "Indexing AI search ($indexed/$total)..."
+                }
+                _isSemanticSearchActive.value = indexedCount > 0
+            } catch (_: Exception) {
+                _isSemanticSearchActive.value = false
+            } finally {
+                _indexingStatus.value = null
             }
         }
     }
