@@ -1,11 +1,18 @@
 package com.smartsnap.app.data
 
+import com.smartsnap.app.ai.CosineSimilarity
+
+data class ScoredPhoto(
+    val photo: SamplePhoto,
+    val score: Float,
+)
+
 class SampleSearchEngine {
 
     fun search(
         photos: List<SamplePhoto>,
         query: String,
-        selectedCategory: String? = null
+        selectedCategory: String? = null,
     ): List<SamplePhoto> {
 
         val filtered = photos.filter { photo ->
@@ -46,5 +53,37 @@ class SampleSearchEngine {
         return rankedPhotos
             .sortedByDescending { it.second }
             .map { it.first }
+    }
+
+    /**
+     * Ranks photos by cosine similarity between [queryEmbedding] and precomputed [imageEmbeddings].
+     *
+     * MobileCLIP-S0 text-image cosine scores typically sit around 0.18–0.35 for matches,
+     * so [minSimilarity] defaults to 0.15f and can be tuned once tested on device.
+     */
+    fun searchSemantic(
+        photos: List<SamplePhoto>,
+        queryEmbedding: FloatArray,
+        imageEmbeddings: Map<String, FloatArray>,
+        selectedCategory: String? = null,
+        minSimilarity: Float = DEFAULT_MIN_SIMILARITY,
+    ): List<ScoredPhoto> {
+        val filtered = photos.filter { photo ->
+            selectedCategory == null ||
+                photo.category.equals(selectedCategory, ignoreCase = true)
+        }
+
+        return filtered
+            .mapNotNull { photo ->
+                val embedding = imageEmbeddings[photo.id] ?: return@mapNotNull null
+                if (embedding.size != queryEmbedding.size) return@mapNotNull null
+                val similarity = CosineSimilarity.score(queryEmbedding, embedding)
+                if (similarity >= minSimilarity) ScoredPhoto(photo, similarity) else null
+            }
+            .sortedByDescending { it.score }
+    }
+
+    companion object {
+        const val DEFAULT_MIN_SIMILARITY: Float = 0.15f
     }
 }
